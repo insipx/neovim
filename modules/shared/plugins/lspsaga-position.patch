@@ -1,0 +1,45 @@
+--- a/lua/lspsaga/definition.lua
++++ b/lua/lspsaga/definition.lua
+@@ -99,10 +99,7 @@
+         end
+         restore()
+         if not config.definition.save_pos then
+-          pos = {
+-            start.line + 1,
+-            lsp.util._get_line_byte_from_position(0, start, client.offset_encoding),
+-          }
++          pos = vim.pos.lsp(0, start, client.offset_encoding):to_cursor()
+         end
+         api.nvim_win_set_cursor(0, pos)
+         local width = #api.nvim_get_current_line()
+@@ -284,14 +281,10 @@
+   if not client then
+     return
+   end
+-  api.nvim_win_set_cursor(node.winid, {
+-    node.selectionRange.start.line + 1,
+-    lsp.util._get_line_byte_from_position(
+-      node.bufnr,
+-      node.selectionRange.start,
+-      client.offset_encoding
+-    ),
+-  })
++  api.nvim_win_set_cursor(
++    node.winid,
++    vim.pos.lsp(node.bufnr, node.selectionRange.start, client.offset_encoding):to_cursor()
++  )
+   self:apply_maps(node.bufnr)
+   self.list[#self.list + 1] = node
+ end
+@@ -314,10 +307,7 @@
+   end
+   api.nvim_win_set_buf(0, target_bufnr)
+ 
+-  api.nvim_win_set_cursor(0, {
+-    range.start.line + 1,
+-    lsp.util._get_line_byte_from_position(target_bufnr, range.start, client.offset_encoding),
+-  })
++  api.nvim_win_set_cursor(0, vim.pos.lsp(target_bufnr, range.start, client.offset_encoding):to_cursor())
+   local width = #api.nvim_get_current_line()
+   local col_pos = vim.fn.col('.')
+   beacon({ range.start.line, col_pos }, width - col_pos)

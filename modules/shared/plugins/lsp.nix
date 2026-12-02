@@ -57,7 +57,13 @@ _: {
         settings.notification.override_vim_notify = true;
       };
       tiny-inline-diagnostic.enable = true;
-      lspsaga.enable = true;
+      lspsaga = {
+        enable = true;
+        package = pkgs.vimPlugins.lspsaga-nvim.overrideAttrs (old: {
+          # Neovim 0.13 removed the private helper used by definition previews.
+          patches = (old.patches or [ ]) ++ [ ./lspsaga-position.patch ];
+        });
+      };
     };
   };
 }
